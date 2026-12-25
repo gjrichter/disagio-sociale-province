@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dove il benessere appassisce</title>
+<style>
+    :root {
+        color-scheme: light;
+        --fondo: #e9eee3; --fascia: #dbe4d5; --carta: #fbfcf8; --ink: #1c261f; --ink2: #4b584e; --linea: #c3cfbf;
+        --accento: #842455;
+        --testo: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+        --grafica: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--fondo); color: var(--ink); font: 14px/1.45 var(--grafica); }
+    h1, h2, h3, p, figure { margin: 0; }
+    :focus-visible { outline: 2px solid var(--accento); outline-offset: 1px; }
+
+    /* ---- articolo: colonna di testo stretta, figure piu' larghe */
+    article { display: grid; grid-template-columns: minmax(20px, 1fr) minmax(0, 660px) minmax(20px, 1fr); }
+    article > * { grid-column: 2; }
+    article > .larga { grid-column: 1 / -1; width: min(1180px, 100% - 40px); margin: 40px auto 52px; }
+    article > .media { grid-column: 1 / -1; width: min(920px, 100% - 40px); margin: 36px auto 52px; }
+    .testata { padding: 56px 0 30px; }
+    .occhiello { color: var(--accento); font-weight: 600; font-size: 15px; }
+    h1 { font: 700 clamp(40px, 7.2vw, 74px)/1.02 var(--testo); letter-spacing: -0.022em; margin: 10px 0 18px; text-wrap: balance; }
+    .sommario { font: 400 clamp(20px, 2.4vw, 24px)/1.4 var(--testo); color: var(--ink2); text-wrap: pretty; }
+    .firma { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--ink2); }
+    article > p, .metodo p { font: 400 19px/1.62 var(--testo); margin-bottom: 1.05em; text-wrap: pretty; }
+    article > h2 { font: 700 clamp(26px, 3.4vw, 34px)/1.15 var(--testo); letter-spacing: -0.012em; margin: 18px 0 14px; text-wrap: balance; }
+    figure h3 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+    figure .sotto { color: var(--ink2); font-size: 15px; margin-top: 3px; }
+    figcaption { color: var(--ink2); font-size: 13px; margin-top: 12px; max-width: 760px; }
+    .metodo { grid-column: 1 / -1; background: var(--fascia); padding: 44px 20px 60px; margin-top: 20px; }
+    .metodo > * { max-width: 660px; margin-left: auto; margin-right: auto; }
+    .metodo h2 { font: 700 24px/1.2 var(--testo); margin-bottom: 14px; }
+    .metodo p { font-size: 16px; line-height: 1.6; }
+
+    /* ---- apertura: due fiori a confronto */
+    #apertura { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    #apertura div { background: var(--carta); border-radius: 10px; padding: 18px 10px 10px; text-align: center; }
+    #apertura b { display: block; font: 700 26px/1.1 var(--testo); }
+    #apertura svg { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; }
+
+    /* ---- mappa e scheda */
+    .comandi { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0; }
+    .gruppo { display: flex; background: var(--carta); border-radius: 8px; padding: 3px; max-width: 100%; overflow-x: auto; }
+    .gruppo button { border: 0; background: none; font: inherit; color: var(--ink2); padding: 7px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    .gruppo button:hover { color: var(--ink); background: #edf1e8; }
+    .gruppo button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .tavola { display: grid; grid-template-columns: minmax(0, 1fr) 400px; border-radius: 10px; overflow: hidden; background: var(--carta); }
+    .carta { display: flex; flex-direction: column; min-width: 0; background: var(--fascia); }
+    #mappa { position: relative; flex: 1; min-height: 640px; overflow: hidden; }
+    #map { position: absolute; inset: 0; }
+    /* evidenziazione dal grafico alla mappa */
+    #segno { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; fill: none; stroke: #000; stroke-width: 2; stroke-linejoin: round; }
+    #scala { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding: 10px 18px 12px; color: var(--ink2); font-size: 13px; background: var(--carta); border-right: 1px solid var(--linea); }
+    #scala svg { display: block; flex: none; }
+    #scala > div { flex: 1 1 200px; }
+    #scala button { border: 1px solid var(--linea); border-radius: 6px; background: var(--carta); color: var(--ink); font: inherit; font-weight: 600; padding: 7px 12px; cursor: pointer; }
+    #scala button:hover { border-color: var(--ink2); }
+    #scheda { padding: 18px 20px 20px; scroll-margin: 16px; }
+    select { font: inherit; font-weight: 700; font-size: 18px; width: 100%; padding: 6px 8px; border: 1px solid var(--linea); border-radius: 6px; background: #fff; color: var(--ink); }
+    #profilo-t { margin: 8px 0 6px; }
+    #fiore { display: block; width: 100%; height: 292px; }
+    #fiore path { cursor: default; }
+    #vicine { margin-top: 26px; }
+    #sbil, #prov { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; }
+    #sbil { grid-template-columns: repeat(4, 1fr); }
+    #sbil button, #prov button { border: 1px solid transparent; border-radius: 8px; background: var(--carta); font: inherit; font-size: 13px; color: var(--ink); padding: 8px 2px; cursor: pointer; }
+    #sbil button:hover, #prov button:hover, #prov button.attiva { border-color: var(--ink2); }
+    #sbil svg, #prov svg { display: block; margin: 0 auto 2px; }
+    #sbil svg { width: 104px; height: 104px; }
+
+    .nota { color: var(--ink2); font-size: 13px; }
+    .muto { opacity: .42; }
+    svg text { font-family: var(--grafica); font-size: 12px; fill: var(--ink2); }
+    svg .forte { fill: var(--ink); font-weight: 600; }
+    #treemap { display: block; width: 100%; height: 440px; margin: 14px 0 10px; }
+    #treemap g.b { cursor: pointer; }
+    #treemap text { font-size: 11px; font-weight: 600; pointer-events: none; }
+    #treemap text.titolo { font-size: 14px; fill: var(--ink); }
+    #treemap g.b.scelta rect { stroke: #000; stroke-width: 2.5; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 13px; color: var(--ink2); }
+    .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+    table { border-collapse: collapse; width: 100%; font: 13px/1.45 var(--grafica); }
+    th { font-weight: 400; color: var(--ink2); text-align: left; }
+    td, th { padding: 4px 0; border-bottom: 1px solid #e3e9de; }
+    td.n, th.n { text-align: right; padding-left: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .icona { display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -3px; }
+    details { margin-top: 20px; } summary { cursor: pointer; color: var(--accento); font-weight: 600; font-size: 15px; }
+    .scorri { max-height: 380px; overflow: auto; margin-top: 10px; background: var(--carta); border-radius: 8px; padding: 0 12px; }
+    .scorri th { position: sticky; top: 0; background: var(--carta); padding-top: 10px; vertical-align: bottom; }
+
+    #tip { position: fixed; z-index: 20000; pointer-events: none; background: var(--carta); border-radius: 6px; padding: 8px 11px;
+           box-shadow: 0 2px 14px rgba(28,38,31,.28); font-size: 13px; max-width: min(370px, calc(100vw - 12px)); visibility: hidden; }
+    #tip .fiore { display: block; max-width: 100%; }
+
+    @media (max-width: 1000px) {
+        .tavola { grid-template-columns: minmax(0, 1fr); }
+        #scala { border-right: 0; border-bottom: 1px solid var(--linea); }
+    }
+    @media (max-width: 640px) {
+        .testata { padding: 32px 0 20px; }
+        article > p { font-size: 18px; }
+        article > .larga, article > .media { width: calc(100% - 24px); margin: 28px auto 40px; }
+        #apertura { grid-template-columns: 1fr; }
+        #mappa { min-height: 520px; }
+        #scheda { padding: 16px 12px; }
+        #sbil { grid-template-columns: repeat(2, 1fr); }
+        #treemap { height: 480px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-gl@v0.2.82/ixmaps-gl.js"></script>
+<script src="petali.js"></script>
+<script src="disagio_sociale_province/data.js"></script>
+</head>
+<body>
+<article>
+    <header class="testata">
+        <p class="occhiello">Disagio sociale in Italia</p>
+        <h1>Dove il benessere appassisce</h1>
+        <p class="sommario">In 17 province italiane tutti e nove gli indicatori di lavoro, reddito, istruzione e salute sono peggiori del valore nazionale. Ci vivono 11,4 milioni di persone, tutte in Campania, Puglia, Calabria e Sicilia.</p>
+        <p class="firma">23 dicembre 2026. Elaborazione su dati Istat, Bes dei territori <span id="edizione"></span></p>
+    </header>
+
+    <p>Immaginiamo ogni provincia come un fiore con nove petali, uno per indicatore. Il contorno è il valore dell’Italia: se le condizioni sono peggiori il petalo si accorcia e appassisce, se sono migliori esce dal contorno.</p>
+
+    <figure class="media">
+        <div id="apertura"></div>
+        <figcaption>Le percentuali dicono quanto resta di ogni petalo; con il + quanto supera l’Italia. Il vuoto fino al contorno è il disagio.</figcaption>
+    </figure>
+
+    <p>A Bologna il fiore è pieno in ogni direzione. A Crotone ne resta il centro. La mancata partecipazione al lavoro, che conta anche chi vorrebbe lavorare ma non cerca, è al 6% nella prima e al 28,3% nella seconda. Tra i 25 e i 64 anni ha almeno il diploma il 79,6% dei bolognesi e il 49% dei crotonesi.</p>
+
+    <h2>Una linea che taglia il Paese</h2>
+    <p>Visto dalle regioni, il divario è netto. In Campania, Puglia, Calabria e Sicilia tutti e nove i petali sono ridotti. In Lombardia, Friuli-Venezia Giulia, Emilia-Romagna e Toscana nessuno scende sotto il valore italiano. Il Lazio sta nel mezzo, con quattro petali ridotti: giornate retribuite, pensioni, giovani attivi e salute.</p>
+
+    <figure class="larga">
+        <h3>Il fiore di ogni regione e provincia</h3>
+        <p class="sotto">Scegli una dimensione, tocca un fiore per il suo profilo, ingrandisci per passare alle province</p>
+        <div class="comandi">
+            <div class="gruppo" id="misure" role="group" aria-label="Dimensione in evidenza"></div>
+            <div class="gruppo" id="confronti" role="group" aria-label="Confronto"></div>
+        </div>
+        <div class="tavola">
+            <div class="carta">
+                <div id="scala"></div>
+                <div id="mappa"><div id="map"></div><svg id="segno" aria-hidden="true"></svg></div>
+            </div>
+            <div id="scheda">
+                <select id="scegli" aria-label="Regione o provincia"></select>
+                <p id="profilo-t"></p>
+                <svg id="fiore" role="img" aria-label="Profilo della regione o provincia scelta"></svg>
+                <table id="prof-tab"></table>
+            </div>
+        </div>
+        <div id="vicine">
+            <h3 id="prov-t"></h3>
+            <div id="prov"></div>
+        </div>
+    </figure>
+
+    <h2>Le medie nascondono molto</h2>
+    <p>La Toscana non ha petali ridotti, ma dentro la Toscana c’è Prato. Qui solo il 50,4% degli adulti ha almeno il diploma, contro il 67% dell’Italia. Eppure la mortalità evitabile è tra le più basse: un tasso di 12,1 ogni 10 mila residenti, contro 16.</p>
+    <p>Rimini ha il dato migliore d’Italia sulla mortalità evitabile, ma le giornate retribuite sono 68 su 100 possibili, meno che a Crotone. È probabile che pesi il lavoro stagionale. Ad Alessandria succede il contrario: il lavoro va bene, la salute no.</p>
+    <p>Anche il Sud non è tutto uguale. A Lecce gli studenti con una competenza alfabetica inadeguata sono il 37,6%, meno della media italiana.</p>
+
+    <figure class="media">
+        <h3>Le province più squilibrate</h3>
+        <p class="sotto" id="sbil-t"></p>
+        <div id="sbil"></div>
+        <figcaption>Le otto province con la distanza maggiore tra la dimensione migliore e la peggiore, tra quelle che ne hanno almeno una sotto la norma e una sopra.</figcaption>
+    </figure>
+
+    <h2>Quante persone riguarda</h2>
+    <p>Se si ordinano le province per disagio complessivo, nel quinto più in difficoltà vivono 13,3 milioni di persone, il 23% dei residenti. Quasi tre milioni sono nella sola provincia di Napoli. Non significa che siano tutte in difficoltà: i dati descrivono i territori, non i singoli abitanti.</p>
+
+    <figure class="larga">
+        <h3 id="tree-h"></h3>
+        <p class="sotto">Ogni rettangolo è una provincia, grande quanto i suoi residenti, dal disagio più basso al più alto</p>
+        <svg id="treemap" role="img" aria-label="Treemap delle province: area proporzionale ai residenti, in ordine di disagio"></svg>
+        <div class="legenda" id="legenda"></div>
+    </figure>
+
+    <p>All’altro estremo ci sono 15 province senza nemmeno un petalo ridotto, da Milano a Udine. Sono tutte al Nord, tranne Firenze.</p>
+
+    <section class="metodo">
+        <h2>Come abbiamo fatto</h2>
+        <p id="metodo"></p>
+        <details><summary>Tutti i dati in tabella</summary><div class="scorri"><table id="tabella"></table></div></details>
+    </section>
+</article>
+<div id="tip" role="status"></div>
+<script>
+(function () {      // isolato: ixMaps usa $ e altri nomi globali
+const D = window.DISAGIO, R = D.righe;      // generato da disagio_sociale_province/build.py
+const PER = Object.fromEntries(R.map(r => [r.cod, r]));
+const TOT = R.reduce((s, r) => s + r.residenti, 0);
+const $ = id => document.getElementById(id);
+const num = (v, d = 0) => v.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
+const segno = v => (v >= 0.005 ? "+" : v <= -0.005 ? "−" : "") + num(Math.abs(v), 2);
+const abitanti = n => n >= 1e6 ? num(n / 1e6, 1) + " milioni" : num(Math.round(n / 1e3)) + " mila";
+
+// dal petalo fresco a quello appassito
+const appassito = Petali.scala(Petali.COLORI.petalo);
+const SEQ = [0, 0.25, 0.5, 0.75, 1].map(appassito);
+const DIV = ["#ee86b1", "#f7c3d8", "#e4dcd4", "#c4813f", "#5a2f1a"];
+const testoSu = c => [1, 3, 5].reduce((s, i, j) => s + parseInt(c.substr(i, 2), 16) * [0.3, 0.59, 0.11][j], 0) > 125 ? "#1d2530" : "#ffffff";
+const LIV = ["più basso", "basso", "intermedio", "alto", "più alto"], LIV_REG = ["molto meno", "meno", "in linea", "più", "molto più"];
+
+// il quadrante di ogni dimensione e' fisso: la posizione dice quale petalo e', il colore quanto e' appassito
+const DIM = {
+    lavoro:     { nome: "Lavoro",     ang: 0 },
+    reddito:    { nome: "Reddito",    ang: 90 },
+    istruzione: { nome: "Istruzione", ang: 180 },
+    salute:     { nome: "Salute",     ang: 270 }
+};
+const DIMS = Object.keys(DIM);
+// nome, unita', decimali, dimensione, segno (+1: valori alti = disagio), nome breve
+const INDICATORI = {
+    mancata_part: ["Mancata partecipazione al lavoro", "%", 1, "lavoro", 1, "Occupazione"],
+    giornate: ["Giornate retribuite, su 100 possibili", "%", 1, "lavoro", -1, "Giornate retribuite"],
+    reddito_pc: ["Reddito disponibile pro capite", " €", 0, "reddito", -1, "Reddito"],
+    pens_basse: ["Pensionati con reddito basso", "%", 1, "reddito", 1, "Pensioni"],
+    sofferenze: ["Nuove sofferenze, prestiti famiglie", "%", 1, "reddito", 1, "Prestiti"],
+    neet: ["NEET 15-29 anni", "%", 1, "istruzione", 1, "Giovani attivi"],
+    diploma: ["Almeno il diploma, 25-64 anni", "%", 1, "istruzione", -1, "Diploma"],
+    comp_alfa: ["Competenza alfabetica inadeguata", "%", 1, "istruzione", 1, "Competenza alfabetica"],
+    mort_evit: ["Mortalità evitabile, per 10.000", "", 1, "salute", 1, "Salute"]
+};
+// un petalo per indicatore, dentro il quadrante della sua dimensione
+const PETALI = DIMS.flatMap(d => Object.keys(INDICATORI).filter(k => INDICATORI[k][3] === d).map((k, i, a) =>
+    ({ k, dim: d, segno: INDICATORI[k][4], ang: DIM[d].ang + (i - (a.length - 1) / 2) * (a.length === 2 ? 38 : 29), nome: INDICATORI[k][5] })));
+
+// ---- grandezza di ogni petalo: 1 = nella norma, 0 = disagio massimo, oltre 1 = meglio della norma (al massimo 2)
+const media = v => v.reduce((a, b) => a + b, 0) / v.length;
+const devst = v => { const m = media(v); return Math.sqrt(media(v.map(x => (x - m) ** 2))); };
+const SD = {}, ITALIA = { ...D.italia };
+Object.keys(INDICATORI).forEach(k => SD[k] = devst(R.map(r => r[k])));
+// le dimensioni per l'Italia, con lo stesso calcolo di build.py
+DIMS.forEach(d => {
+    const ind = Object.keys(INDICATORI).filter(k => INDICATORI[k][3] === d);
+    const z = o => media(ind.map(k => INDICATORI[k][4] * (o[k] - media(R.map(r => r[k]))) / SD[k]));
+    ITALIA[d] = z(D.italia) / devst(R.map(z)); SD[d] = devst(R.map(r => r[d]));
+});
+const SOLA = R.filter(r => r.scarto_regione === "").map(r => r.cod);      // Valle d'Aosta: unica provincia della regione
+// le regioni hanno la stessa forma delle province: valori regionali Istat, somma dei residenti
+const perReg = {}; R.forEach(r => (perReg[r.regione] = perReg[r.regione] || []).push(r));
+const REG = Object.keys(perReg).map(n => ({ ...D.regioni[n], cod: "R:" + n, provincia: n, regione: n, regionale: true,
+                                            residenti: perReg[n].reduce((s, r) => s + r.residenti, 0) }));
+REG.forEach(r => PER[r.cod] = r);
+const LIMITE = { italia: 2.5, regione: 1.5 };      // deviazioni standard oltre la norma alle quali il petalo e' al minimo
+const norma = r => confronto === "italia" ? ITALIA : D.regioni[r.regione];
+const manca = r => confronto === "regione" && (r.regionale || SOLA.includes(r.cod));
+const quota = (r, p) => manca(r) ? null : 1 - Math.max(-1, Math.min(1, p.segno * (r[p.k] - norma(r)[p.k]) / SD[p.k] / LIMITE[confronto]));
+const quote = r => PETALI.map(p => quota(r, p));
+
+// ---- disegno del fiore: petali.js
+const FIORI = Petali({ petali: PETALI.map(p => ({ ...p, gruppo: p.dim })), gruppi: DIM, larghezza: 0.46, classe: "forte" });
+const { fiore, icona } = FIORI;
+FIORI.registra(ixmaps, "petali");      // per .style({ userdraw: "petali" })
+
+let misura = "indice", confronto = "italia", scelta = "R:Toscana", S;
+let vista = "regioni";      // cosa rappresentano i fiori sulla mappa: "regioni" da lontano, "province" da vicino
+const fuoco = () => misura === "indice" ? null : misura;
+
+// ---- classi della treemap: quinti di province, oppure soglie fisse sullo scarto dalla regione
+const val = r => confronto === "italia" ? r[misura] : r[misura] - D.regioni[r.regione][misura];
+function calcola() {
+    const soglie = confronto === "regione" && [-0.6, -0.2, 0.2, 0.6];
+    const righe = R.filter(r => !soglie || !SOLA.includes(r.cod)).sort((a, b) => val(b) - val(a));
+    const asc = righe.map(val).sort((a, b) => a - b), cl = {};
+    righe.forEach(r => cl[r.cod] = soglie ? soglie.filter(s => +val(r).toFixed(3) >= s).length : Math.floor(asc.indexOf(val(r)) * 5 / asc.length));
+    const gruppi = [0, 1, 2, 3, 4].map(c => {
+        const g = righe.filter(r => cl[r.cod] === c);
+        return { n: g.length, pop: g.reduce((s, r) => s + r.residenti, 0) };
+    });
+    S = { righe, cl, gruppi, pop: gruppi.reduce((s, g) => s + g.pop, 0), colori: soglie ? DIV : SEQ, liv: soglie ? LIV_REG : LIV };
+}
+
+// ---- tooltip dei grafici
+function tip(html, e) {
+    const t = $("tip"); if (t.contenuto !== html) t.innerHTML = t.contenuto = html;
+    t.style.visibility = "visible";
+    const b = t.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+    // a destra del puntatore, o a sinistra se non c'e' posto; sopra, ma sempre dentro la finestra
+    const left = x + 14 + b.width <= innerWidth - 6 ? x + 14 : x - 14 - b.width;
+    t.style.left = Math.max(6, Math.min(left, innerWidth - b.width - 6)) + "px";
+    t.style.top = Math.max(6, Math.min(y - b.height - 12 < 6 ? y + 18 : y - b.height - 12, innerHeight - b.height - 6)) + "px";
+}
+const viaTip = () => $("tip").style.visibility = "hidden";
+const testoQuota = (r, p) => FIORI.testo(quota(r, p));
+const sottotitolo = r => r.regionale ? (n => n === 1 ? "una sola provincia" : n + " province")(perReg[r.regione].length) : r.regione;
+function tipProv(r) {
+    return `<b>${r.provincia}</b> · ${sottotitolo(r)}<br>${abitanti(r.residenti)} di residenti` +
+        `<svg class="fiore" width="316" height="250" viewBox="0 0 316 250">${fioreConNomi(r, 316, 250, 60)}</svg>` +
+        `<span class="nota">${manca(r) ? "Unica provincia della regione: nessun confronto" : `100% = ${confronto === "italia" ? "Italia" : r.regione}. Clic per i valori originali`}</span>`;
+}
+
+// ---- mappa
+const touch = matchMedia("(pointer: coarse)").matches;
+let myMap, mappa, zoomBase, raggioBase;      // mappa: { map: MapLibre, overlay: deck.gl }, quando e' pronta
+const SOGLIA = 0.7;                          // livelli di zoom dopo i quali si passa dalle regioni alle province
+function creaMappa() {
+    const boxH = $("map").clientHeight, boxW = $("map").clientWidth;
+    const zoom = Math.min(6.6, Math.log2(Math.min(boxH / 740, boxW / 580)) + 6);
+    raggioBase = Math.max(7, Math.min(13, 11 * Math.pow(2, zoom - 6.18)));
+    myMap = ixmaps.Map("map", { mapType: "#dbe4d5", mode: touch ? "pan" : "info", legend: "closed", tools: false })
+        .view({ center: { lat: 41.55, lng: 12.6 }, zoom })
+        .options({ basemapopacity: 0, objectscaling: "fixed" });
+    myMap.layer("province")
+        .data({ obj: D.confini, type: "geojson" })
+        .binding({ geo: "geometry", id: "cod", title: "provincia" })
+        .type("FEATURE|NOLEGEND")
+        .style({ colorscheme: ["#fbfcf8"], fillopacity: 1, linecolor: "#c9d3c5", linewidth: 0.6, showdata: "true" })
+        .meta({ name: "confini-province", tooltip: "" })
+        .define();
+    myMap.layer("regioni")
+        .data({ obj: D.confini_regioni, type: "geojson" })
+        .binding({ geo: "geometry" })
+        .type("FEATURE|SILENT|NOLEGEND")
+        .style({ colorscheme: ["#75836f"], linecolor: "#75836f", linewidth: 1.1, showdata: "true" })
+        .meta({ name: "confini-regioni", tooltip: "" })
+        .define();
+}
+
+// centro della parte piu' grande di ogni provincia: li' sta il fiore
+const GEO = {};
+D.confini.features.forEach(f => {
+    const g = f.geometry, parti = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    let max = 0, centro, area = 0;
+    parti.forEach(([a]) => {
+        let A = 0, x = 0, y = 0; const [ox, oy] = a[0];
+        for (let i = 1; i < a.length; i++) {
+            const ax = a[i - 1][0] - ox, ay = a[i - 1][1] - oy, bx = a[i][0] - ox, by = a[i][1] - oy, q = ax * by - bx * ay;
+            A += q; x += (ax + bx) * q; y += (ay + by) * q;
+        }
+        area += Math.abs(A);
+        if (Math.abs(A) > max) { max = Math.abs(A); centro = [ox + x / (3 * A), oy + y / (3 * A)]; }
+    });
+    GEO[f.properties.cod] = { parti, centro, area };
+});
+// regioni: il contorno sono i lati che appartengono a una sola provincia; il fiore sta al baricentro,
+// o nella provincia piu' vicina se il baricentro cade fuori (Liguria)
+const dentro = ([x, y], parti) => parti.some(p => p.reduce((s, a) => {
+    for (let i = 1; i < a.length; i++) {
+        const [x0, y0] = a[i - 1], [x1, y1] = a[i];
+        if ((y0 > y) !== (y1 > y) && x < (x1 - x0) * (y - y0) / (y1 - y0) + x0) s = !s;
+    }
+    return s;
+}, false));
+REG.forEach(g => {
+    const pr = perReg[g.regione].map(r => GEO[r.cod]), lati = {}, linee = [];
+    const chiave = (a, b) => { const u = a.join(), v = b.join(); return u < v ? u + "|" + v : v + "|" + u; };
+    const anelli = pr.flatMap(q => q.parti.flat());
+    anelli.forEach(a => { for (let i = 1; i < a.length; i++) { const k = chiave(a[i - 1], a[i]); lati[k] = (lati[k] || 0) + 1; } });
+    anelli.forEach(a => {
+        let linea = null;
+        for (let i = 1; i < a.length; i++) {
+            if (lati[chiave(a[i - 1], a[i])] > 1) { linea = null; continue; }
+            if (!linea) linee.push(linea = [a[i - 1]]);
+            linea.push(a[i]);
+        }
+    });
+    const A = pr.reduce((s, q) => s + q.area, 0);
+    let centro = [0, 1].map(i => pr.reduce((s, q) => s + q.centro[i] * q.area, 0) / A);
+    const lontano = q => Math.hypot(q.centro[0] - centro[0], q.centro[1] - centro[1]);
+    if (!pr.some(q => dentro(centro, q.parti))) centro = pr.slice().sort((a, b) => lontano(a) - lontano(b))[0].centro;
+    GEO[g.cod] = { linee, centro };
+});
+// piu' vicino, fiori piu' grandi, ma meno di quanto crescono le distanze: cosi' si separano
+const ingrandito = () => mappa ? Math.max(0, mappa.map.getZoom() - zoomBase) : 0;
+const raggioFiore = () => Math.min(46, raggioBase * (vista === "regioni" ? 2 : 1.1) * Math.pow(2, 0.8 * ingrandito()));
+const vicino = () => ingrandito() >= SOGLIA;
+
+let disegnato = "";
+function disegnaMappa() {
+    vista = vicino() || confronto === "regione" ? "province" : "regioni";      // una regione non si confronta con se stessa
+    const raggio = Math.round(raggioFiore() * 2) / 2, chiave = [vista, raggio, misura, confronto].join();
+    if (chiave === disegnato) return false; disegnato = chiave;
+    const righe = (vista === "regioni" ? REG : R).map(r => ({
+        cod: r.cod, provincia: r.provincia, lat: GEO[r.cod].centro[1], lon: GEO[r.cod].centro[0], ...FIORI.riga(quote(r), fuoco())
+    })).sort((a, b) => b.resta - a.resta);      // i fiori piu' appassiti si disegnano sopra
+    // stesso nome: il tema viene sostituito al suo posto
+    myMap.layer("fiori")
+        .data({ obj: righe, type: "json" })
+        .binding({ geo: "lat|lon", value: FIORI.campi, title: "provincia" })
+        .type("CHART|USER|NOLEGEND")
+        // ixmaps-gl: maxSize vale 15 px * scale
+        .style({ userdraw: "petali", colorscheme: ["#55606e"], scale: raggio / 15, showdata: "true" })
+        .meta({ name: "tema-fiori", tooltip: "{{}}" })      // il riquadro lo disegna la pagina (tipProv)
+        .define();
+    return true;
+}
+// regione o provincia sotto il puntatore: prima i fiori, poi il territorio
+function codIn(p) {
+    let c = null;
+    try {
+        const o = mappa.overlay.pickObject({ x: p.x, y: p.y }), q = o && o.object && (o.object.d || o.object).properties;
+        c = q && ((q.raw || q).cod || q.cod);
+    } catch (e) { }      // il tema sta cambiando
+    if (!c) {
+        const { lng, lat } = mappa.map.unproject([p.x, p.y]), r = R.find(r => dentro([lng, lat], GEO[r.cod].parti));
+        c = r && r.cod;
+    }
+    return !c ? null : vista === "regioni" ? "R:" + PER[c].regione : c;
+}
+
+// ---- legenda sulla mappa; i petali hanno il nome solo sul fiore nella norma
+function disegnaScala() {
+    const f = 19, tre = [[27, 1.6, "Meglio"], [121, 1, "Nella norma"], [212, 0.5, "Medio"], [260, 0.08, "Forte"]];      // vantaggio, norma, disagio
+    const nomi = [["lavoro", 121, 18, "middle"], ["reddito", 143, 49, "start"], ["istruzione", 121, 78, "middle"], ["salute", 99, 49, "end"]];
+    $("scala").innerHTML = `<svg width="282" height="104">` +
+        tre.map(([x, q, t]) => `<g transform="translate(${x},45)">${fiore(PETALI.map(() => q), f, fuoco(), 22)}</g><text class="forte" x="${x}" y="101" text-anchor="middle">${t}</text>`).join("") +
+        nomi.map(([d, x, y, a]) => `<text${fuoco() && fuoco() !== d ? ' opacity="0.5"' : ""} x="${x}" y="${y}" text-anchor="${a}" style="font-size:11px">${DIM[d].nome}</text>`).join("") + "</svg>" +
+        `<div>Contorno: ${confronto === "italia" ? "valore dell’Italia" : "valore della regione"}. Il vuoto è il disagio, la parte scura è il vantaggio.</div>` +
+        `<button type="button">${!vicino() ? (vista === "regioni" ? "Ingrandisci: province" : "Ingrandisci") : confronto === "italia" ? "Torna alle regioni" : "Torna a tutta l’Italia"}</button>`;
+    $("scala").querySelector("button").onclick = () => mappa && mappa.map.easeTo(!vicino()
+        ? { center: GEO[scelta].centro, zoom: zoomBase + SOGLIA + 0.6 } : { center: [12.6, 41.55], zoom: zoomBase });
+}
+
+// ---- evidenzia la stessa regione o provincia nella treemap e sulla mappa
+let segnata = null;
+function disegnaSegno() {      // contorno sopra la mappa, ridisegnato quando la mappa si muove
+    const el = $("segno"), g = segnata && GEO[segnata];
+    if (!g || !mappa) { el.innerHTML = ""; return; }
+    const xy = c => { const p = mappa.map.project(c); return p.x.toFixed(1) + "," + p.y.toFixed(1); };
+    el.innerHTML = `<path d="${g.linee ? g.linee.map(a => "M" + a.map(xy).join("L")).join("") : g.parti.map(p => p.map(a => "M" + a.map(xy).join("L") + "Z").join("")).join("")}"/>`;
+}
+function segna(c) {
+    if (c === segnata) return; segnata = c;
+    disegnaSegno();
+    document.querySelectorAll(".scelta").forEach(x => x.classList.remove("scelta"));
+    const e = PER[c], cod = !e ? [] : e.regionale ? perReg[e.regione].map(r => r.cod) : [e.cod];
+    [...document.querySelectorAll("#treemap g.b")].filter(b => cod.includes(b.dataset.c))
+        .forEach(b => { b.classList.add("scelta"); b.parentNode.appendChild(b); });
+}
+
+function collega(svg) {
+    svg.querySelectorAll("g.b").forEach(g => {
+        const r = PER[g.dataset.c];
+        g.onmousemove = e => { segna(r.cod); tip(tipProv(r), e); };
+        g.onclick = () => vai(r.cod);
+    });
+    svg.onmouseleave = () => { viaTip(); segna(null); };
+}
+
+// ---- treemap a strisce: a differenza della "squarified" conserva l'ordine per disagio
+function disegnaTreemap() {
+    const svg = $("treemap"), W = svg.clientWidth, H = svg.clientHeight, STACCO = 30;
+    const k = W * (H - STACCO) / S.pop;      // stessa scala per i due gruppi
+    // allungamento delle celle di una striscia (1 = quadrati), pesato sui residenti
+    const costo = riga => {
+        const h = riga.reduce((s, r) => s + r.residenti * k, 0) / W;
+        return riga.reduce((s, r) => { const w = r.residenti * k / h; return s + r.residenti * Math.max(w / h, h / w); }, 0);
+    };
+    // divisione ottimale in strisce: migliore[i] = costo minimo delle prime i province
+    const dividi = righe => {
+        const n = righe.length, migliore = [0], taglio = [0], strisce = [];
+        for (let i = 1; i <= n; i++) {
+            migliore[i] = Infinity;
+            for (let j = Math.max(0, i - 40); j < i; j++) {
+                const c = migliore[j] + costo(righe.slice(j, i));
+                if (c < migliore[i]) { migliore[i] = c; taglio[i] = j; }
+            }
+        }
+        for (let i = n; i > 0; i = taglio[i]) strisce.unshift(righe.slice(taglio[i], i));
+        return strisce;
+    };
+    const penna = document.createElement("canvas").getContext("2d");
+    penna.font = "600 11px " + getComputedStyle(document.body).fontFamily;
+    let y = 0, h = "";
+    const ordinate = S.righe.slice().reverse();      // dal disagio piu' basso al piu' alto
+    const gruppo = alta => ordinate.filter(r => (S.cl[r.cod] === 4) === alta);
+    const disegna = riga => {
+        const alt = riga.reduce((s, r) => s + r.residenti * k, 0) / W; let x = 0;
+        riga.forEach(r => {
+            const w = r.residenti * k / alt, col = S.colori[S.cl[r.cod]];
+            const nome = r.provincia.replace(/ e della Brianza| di Calabria| nell'Emilia/, "");
+            const t = alt < 14 ? "" : [nome, r.sigla].find(n => penna.measureText(n).width + 9 < w) || "";
+            h += `<g class="b" data-c="${r.cod}"><rect x="${x + 0.5}" y="${y + 0.5}" width="${Math.max(0.5, w - 1)}" height="${Math.max(0.5, alt - 1)}" rx="2" fill="${col}"/>` +
+                 (t ? `<text x="${x + 5}" y="${y + Math.min(14, alt / 2 + 4)}" style="fill:${testoSu(col)}">${t}</text>` : "") + "</g>";
+            x += w;
+        });
+        y += alt;
+    };
+    dividi(gruppo(false)).forEach(disegna);
+    // la classe piu' alta e' staccata: e' il gruppo del numero in evidenza
+    const g = S.gruppi[4];
+    h += `<text class="titolo" x="0" y="${y + 21}">${g.n} province ${confronto === "regione" ? "molto peggio della regione" : "con il disagio più alto"}: ${num(g.pop / 1e6, 1)} milioni</text>`;
+    y += STACCO;
+    dividi(gruppo(true)).forEach(disegna);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = h;
+    collega(svg);
+}
+
+function disegnaResidenti() {
+    disegnaTreemap();
+    const cosa = misura === "indice" ? "indice complessivo" : DIM[misura].nome.toLowerCase();
+    $("tree-h").textContent = `Quanti ci vivono: ${cosa}${confronto === "regione" ? ", rispetto alla regione" : ""}`;
+    $("legenda").innerHTML = S.liv.map((l, i) => `<span><i style="background:${S.colori[i]}"></i>${l}</span>`).join("");
+}
+
+// ---- fiore con nome e quota di ogni petalo: barra laterale e riquadri
+const fioreConNomi = (r, W, H, Q) => FIORI.conNomi(quote(r), W, H, Q, fuoco());
+
+// ---- fiore grande della regione o provincia scelta
+function disegnaProfilo() {
+    const r = PER[scelta], svg = $("fiore"), W = svg.clientWidth, H = svg.clientHeight, f = fuoco(), Q = 70;
+    const nullo = manca(r);
+    $("scegli").value = scelta;
+    $("profilo-t").innerHTML = `${r.regionale ? "Regione" : r.regione}, <b>${num(r.residenti)}</b> residenti` +
+        (!nullo ? "" : r.regionale ? ". Per il confronto con la regione scegli una provincia." : ". È l’unica provincia della regione: nessun confronto possibile.");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = fioreConNomi(r, W, H, Q);
+    svg.querySelectorAll("path").forEach(e => {
+        const p = PETALI.find(q => q.k === e.dataset.p), [n, u, dec] = INDICATORI[p.k];
+        e.onmousemove = ev => tip(`<b>${n}</b><br>${num(r[p.k], dec)}${u}, Italia ${num(D.italia[p.k], dec)}${u}<br>Petalo: ${testoQuota(r, p)}`, ev);
+        e.onmouseleave = viaTip;
+    });
+    const reg = D.regioni[r.regione];
+    $("prof-tab").innerHTML = `<tr><th>Indicatore</th>${r.regionale ? "" : `<th class="n">Provincia</th>`}<th class="n">Regione</th><th class="n">Italia</th></tr>` +
+        Object.entries(INDICATORI).map(([k, [n, u, d, dim]]) => `<tr${f && f !== dim ? ' class="muto"' : ""}><td>${icona(dim, quota(r, { k, segno: INDICATORI[k][4] }))}${n} <span class="nota">${D.anni[k]}</span></td>` +
+            (r.regionale ? "" : `<td class="n"><b>${num(r[k], d)}${u}</b></td>`) + `<td class="n">${r.regionale ? "<b>" : ""}${num(reg[k], d)}${u}${r.regionale ? "</b>" : ""}</td><td class="n">${num(D.italia[k], d)}${u}</td></tr>`).join("");
+}
+// ---- fiori piccoli, cliccabili
+function vai(c) { viaTip(); scegli(c); $("scheda").scrollIntoView({ block: "nearest" }); }
+function mazzo(id, righe) {
+    $(id).innerHTML = righe.map(r => `<button type="button" data-c="${r.cod}"${r.cod === scelta ? ' class="attiva"' : ""}><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><g transform="translate(31,31)">${fiore(quote(r), 21, fuoco())}</g></svg>${r.provincia}</button>`).join("");
+    $(id).querySelectorAll("button").forEach(b => {
+        b.onclick = () => id === "prov" ? scegli(b.dataset.c) : vai(b.dataset.c);
+        b.onmousemove = e => { segna(b.dataset.c); if (!touch) tip(tipProv(PER[b.dataset.c]), e); };
+        b.onmouseleave = () => { viaTip(); segna(null); };
+    });
+}
+function disegnaVicine() {      // le province della regione scelta, dalla piu' popolosa
+    const g = PER[scelta].regione;
+    $("prov-t").textContent = perReg[g].length === 1 ? `${g}: una sola provincia` : `${g}, provincia per provincia`;
+    mazzo("prov", perReg[g].slice().sort((a, b) => b.residenti - a.residenti));
+}
+function scegli(c) { scelta = c; segnata = undefined; disegnaProfilo(); disegnaVicine(); segna(null); }
+
+// ---- province con le dimensioni piu' distanti tra loro
+function disegnaSbilanciati() {
+    const voci = R.filter(r => confronto === "italia" || !SOLA.includes(r.cod))
+        .map(r => { const q = quote(r), g = DIMS.map(k => quota(r, { k, segno: 1 })); return { r, q, g, d: Math.max(...g) - Math.min(...g) }; }).sort((a, b) => b.d - a.d);
+    const interi = voci.filter(v => v.q.every(q => q >= 1)).length, ridotti = voci.filter(v => v.q.every(q => q < 1)).length;
+    $("sbil-t").textContent = `${interi} province sono nella norma o meglio in tutti e nove gli indicatori, ${ridotti} hanno tutti i petali ridotti. Le altre ${voci.length - interi - ridotti} stanno nel mezzo: qui le più squilibrate.`;
+    mazzo("sbil", voci.filter(v => v.g.some(q => q < 1) && v.g.some(q => q >= 1)).slice(0, 8).map(v => v.r));
+}
+
+// ---- comandi
+function pulsanti(id, voci, get, set) {
+    for (const k in voci) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = voci[k]; b.dataset.k = k;
+        b.onclick = () => { set(k); aggiorna(id); }; $(id).appendChild(b);
+    }
+    $(id).agg = () => [...$(id).children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === get())));
+}
+pulsanti("misure", { indice: "Tutte", ...Object.fromEntries(DIMS.map(d => [d, DIM[d].nome])) }, () => misura, k => misura = k);
+$("misure").querySelectorAll("button").forEach(b => { if (DIM[b.dataset.k]) b.insertAdjacentHTML("afterbegin", icona(b.dataset.k)); });
+pulsanti("confronti", { italia: "Rispetto all’Italia", regione: "Rispetto alla regione" }, () => confronto, k => confronto = k);
+function grafici() { disegnaScala(); disegnaProfilo(); disegnaVicine(); disegnaSbilanciati(); disegnaResidenti(); segnata = undefined; segna(null); }
+function aggiorna() {
+    // una regione non ha confronto con se stessa: si passa alla sua provincia piu' popolosa
+    if (confronto === "regione" && PER[scelta].regionale) scelta = perReg[PER[scelta].regione].slice().sort((a, b) => b.residenti - a.residenti)[0].cod;
+    $("misure").agg(); $("confronti").agg(); calcola(); disegnaMappa(); grafici();
+}
+
+$("scegli").innerHTML = Object.keys(perReg).sort((a, b) => a.localeCompare(b, "it")).map(g => `<optgroup label="${g}"><option value="R:${g}">${g}${perReg[g].length > 1 ? "" : " (regione)"}</option>` +
+    perReg[g].slice().sort((a, b) => a.provincia.localeCompare(b.provincia, "it")).map(r => `<option value="${r.cod}">${r.provincia}</option>`).join("") + "</optgroup>").join("");
+$("scegli").onchange = e => scegli(e.target.value);
+$("metodo").innerHTML = `Da lontano ogni fiore è una regione, con i valori regionali pubblicati da Istat; ingrandendo diventa una provincia. La scala è la stessa. Il contorno è il petalo intero: il valore dell’Italia, o quello della regione nel confronto regionale. L’area colorata si riduce con la distanza dalla norma, in deviazioni standard, e arriva al minimo a ${num(LIMITE.italia, 1)} (${num(LIMITE.regione, 1)} nel confronto regionale). ` +
+    `Dove si sta meglio della norma, la parte rosa scuro esce dal contorno nella stessa scala, fino al doppio dell’area. Il petalo non scende sotto il ${num(FIORI.minimo * 100)}% della lunghezza, per restare visibile. Ogni petalo è un indicatore, raggruppato con quelli della stessa dimensione; la salute ne ha uno solo. I nomi dei petali sono in positivo, perché un petalo pieno è una buona notizia: “Occupazione” viene dalla mancata partecipazione al lavoro, “Giovani attivi” dai NEET, “Salute” dalla mortalità evitabile. Il contorno tratteggiato indica un confronto impossibile: Valle d’Aosta ha una sola provincia.<br><br>` +
+    `I dati descrivono i territori: non tutti i residenti di una provincia con disagio alto sono in difficoltà.<br><br>Fonte: elaborazione su dati Istat, Bes dei territori ${D.edizione} e popolazione al 1° gennaio ${D.anno_residenti}. Confini: openpolis, 2023.`;
+$("tabella").innerHTML = `<tr><th>Petalo, 100% = Italia</th>${PETALI.map(p => `<th class="n">${p.nome}</th>`).join("")}</tr>` +
+    R.slice().sort((a, b) => a.provincia.localeCompare(b.provincia, "it")).map(r => `<tr><td>${r.provincia}</td>${PETALI.map(p => `<td class="n">${num(100 * quota(r, p))}%</td>`).join("")}</tr>`).join("");      // il confronto iniziale e' con l'Italia
+$("edizione").textContent = D.edizione;
+$("apertura").innerHTML = ["Bologna", "Crotone"].map(n => R.find(r => r.provincia === n)).map(r =>
+    `<div><b>${r.provincia}</b><svg viewBox="0 0 316 262" role="img" aria-label="Fiore di ${r.provincia}">${fioreConNomi(r, 316, 262, 62)}</svg></div>`).join("");
+calcola(); grafici();
+creaMappa();
+myMap.then(api => {
+    mappa = api; zoomBase = api.map.getZoom();
+    let attesa = 0;
+    Object.assign(api.map._locale || {}, {
+        "CooperativeGesturesHandler.WindowsHelpText": "Usa Ctrl + rotella per ingrandire la mappa",
+        "CooperativeGesturesHandler.MacHelpText": "Usa ⌘ + rotella per ingrandire la mappa",
+        "CooperativeGesturesHandler.MobileHelpText": "Usa due dita per spostare la mappa" });
+    if (api.map.cooperativeGestures) api.map.cooperativeGestures.enable(); else api.map.scrollZoom.disable();
+    const passa = e => {
+        const c = codIn(e.point); segna(c);
+        if (c) tip(tipProv(PER[c]), e.originalEvent); else viaTip();
+    };
+    api.map.on("mousemove", e => { cancelAnimationFrame(attesa); attesa = requestAnimationFrame(() => passa(e)); });      // al massimo una lettura per fotogramma
+    api.map.on("mouseout", () => { cancelAnimationFrame(attesa); segna(null); viaTip(); });
+    api.map.on("movestart", viaTip);
+    api.map.on("click", e => { const c = codIn(e.point); if (c) { scegli(c); tip(tipProv(PER[c]), e.originalEvent); } });
+    api.map.on("move", disegnaSegno); api.map.on("resize", disegnaSegno);
+    // deck.gl 9.4 dentro MapLibre: quando la mappa cambia altezza il suo framebuffer resta alla misura vecchia
+    // e il territorio scivola in verticale rispetto a fiori e confini. Qui lo si riporta alla misura del canvas
+    api.map.on("resize", () => {
+        try {
+            const c = api.map.getCanvas();
+            api.overlay._deck.device.getDefaultCanvasContext().getCurrentFramebuffer().resize([c.width, c.height]);
+            api.map.triggerRepaint();
+        } catch (e) { console.warn("allineamento del territorio non riuscito", e); }
+    });
+    let prima = "";
+    api.map.on("moveend", () => { disegnaMappa(); const ora = vista + vicino(); if (ora !== prima) { prima = ora; disegnaScala(); } });
+    aggiorna();
+});
+$("misure").agg(); $("confronti").agg();
+addEventListener("scroll", viaTip, { passive: true });
+let t0, largo = innerWidth; addEventListener("resize", () => {
+    if (innerWidth === largo) return; largo = innerWidth;      // sul telefono la barra degli indirizzi cambia solo l'altezza
+    clearTimeout(t0); t0 = setTimeout(grafici, 150); });
+})();
+</script>
+</body>
+</html>
