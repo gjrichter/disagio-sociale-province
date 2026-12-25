@@ -32,3 +32,7 @@ python3 disagio_sociale_province/build.py
 
 - Istat, [Bes dei territori](https://www.istat.it/statistiche-per-temi/focus/benessere-e-sostenibilita/la-misurazione-del-benessere-bes/il-bes-dei-territori/), e popolazione residente al 1° gennaio 2026.
 - Confini delle province: [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy), 2023.
+
+## Licenza
+
+Il contenuto di questo repository è distribuito con [licenza MIT](LICENSE), tranne i dati e i confini nella cartella `disagio_sociale_province/`. Questi derivano da Istat e openpolis, che li pubblicano con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it): chi li riusa deve citare le fonti. Qui sono stati rielaborati: gli indicatori sono combinati in un indice, i confini sono semplificati. Lo script `build.py` è sotto licenza MIT.
