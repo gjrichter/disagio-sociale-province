@@ -263,6 +263,25 @@ const quote = r => PETALI.map(p => quota(r, p));
 const FIORI = Petali({ petali: PETALI.map(p => ({ ...p, gruppo: p.dim })), gruppi: DIM, larghezza: 0.46, classe: "forte" });
 const { fiore, icona } = FIORI;
 FIORI.registra(ixmaps, "petali");      // per .style({ userdraw: "petali" })
+// da vicino, sotto il fiore il nome della provincia
+const SCALA_NOMI = 2000000;      // 1:2.000.000
+const scalaMappa = () => 591657550 * Math.cos(41.55 * Math.PI / 180) / Math.pow(2, mappa.map.getZoom() + 1);      // al centro dell'Italia
+const conNome = () => !!mappa && vista === "province" && scalaMappa() <= SCALA_NOMI;
+let raggioPx = 1, nomi = false;      // aggiornati da disegnaMappa
+const soloFiore = ixmaps.petali;
+ixmaps.petali = function (doc, a) {
+    const esito = soloFiore(doc, a);
+    if (nomi) {
+        const px = a.maxSize / raggioPx;      // un pixel nelle misure del disegno
+        const giu = Math.max(...PETALI.map((p, i) => -Math.cos(p.ang * Math.PI / 180) * Math.sqrt(Math.max(1, a.values[i] / 1000)))) * a.maxSize;
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.textContent = a.item.szTitle;
+        t.setAttribute("y", giu + 17 * px);
+        t.setAttribute("style", `font:600 ${13 * px}px "Avenir Next","Segoe UI",system-ui,sans-serif;text-anchor:middle;fill:#1c261f;stroke:#fbfcf8;stroke-width:${3.5 * px}px;stroke-linejoin:round;paint-order:stroke;pointer-events:none`);
+        a.target.appendChild(t);
+    }
+    return esito;
+};
 
 let misura = "indice", confronto = "italia", scelta = "R:Toscana", S;
 let vista = "regioni";      // cosa rappresentano i fiori sulla mappa: "regioni" da lontano, "province" da vicino
@@ -380,8 +399,8 @@ const vicino = () => ingrandito() >= SOGLIA;
 let disegnato = "";
 function disegnaMappa() {
     vista = vicino() || confronto === "regione" ? "province" : "regioni";      // una regione non si confronta con se stessa
-    const raggio = Math.round(raggioFiore() * 2) / 2, chiave = [vista, raggio, misura, confronto].join();
-    if (chiave === disegnato) return false; disegnato = chiave;
+    const raggio = Math.round(raggioFiore() * 2) / 2, chiave = [vista, raggio, misura, confronto, conNome()].join();
+    if (chiave === disegnato) return false; disegnato = chiave; raggioPx = raggio; nomi = conNome();
     const righe = (vista === "regioni" ? REG : R).map(r => ({
         cod: r.cod, provincia: r.provincia, lat: GEO[r.cod].centro[1], lon: GEO[r.cod].centro[0], ...FIORI.riga(quote(r), fuoco())
     })).sort((a, b) => b.resta - a.resta);      // i fiori piu' appassiti si disegnano sopra
